@@ -82,11 +82,11 @@ control the phone's player.
 
 The Android version page in Settings: Android 13 from TrebleDroid's `ci-20230905` GSI, on this
 kit's kernel `4.14.78-g69dd21e`, the one in the release
-[`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/ZX507-mods/releases/tag/kernel-4.14.78-zx507-mods-1).
+[`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/nextman-zx500/releases/tag/kernel-4.14.78-zx507-mods-1).
 
 設定裡的「Android 版本」頁：TrebleDroid `ci-20230905` GSI 的 Android 13，跑在這套工具的核心
 `4.14.78-g69dd21e` 上，也就是 Release
-[`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/ZX507-mods/releases/tag/kernel-4.14.78-zx507-mods-1) 裡的那一個。
+[`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/nextman-zx500/releases/tag/kernel-4.14.78-zx507-mods-1) 裡的那一個。
 
 ## Not shown · 沒有截圖的部分
 

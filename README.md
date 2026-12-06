@@ -1,4 +1,4 @@
-# ZX507-mods
+# nextman-zx500
 
 **English** | [繁體中文](README.zh-TW.md)
 
@@ -19,10 +19,13 @@ home screen in the look of W.music.
 What each one shows, plus the app search, the USB DAC page while off, and the Android version
 page: [`docs/screenshots.md`](docs/screenshots.md).
 
-ZX507-mods is a modified version of [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkman-zx507)
+nextman-zx500 (formerly ZX507-mods) is a modified version of [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkman-zx507)
 (GPL-3.0-or-later), built on its commit `2db7296` with the full upstream history kept. What
 was changed, and why, is in the commit history and in [`devlog/2026-11-28.md`](devlog/2026-11-28.md)
 and [`devlog/2026-11-29.md`](devlog/2026-11-29.md).
+
+Related project: [kevin0216/Patchman](https://github.com/kevin0216/Patchman), Patchman for the
+NW-A55 and Nextman for the NW-ZX300 (branches `zx300-port` and `nextman-lite`).
 
 Like upstream, **this repository ships no system image.** It is a build kit. Sony's apps,
 libraries, boot animation and ramdisk come from the firmware each owner downloads from Sony,
@@ -74,7 +77,7 @@ short:
 2. **Your firmware and key**: Sony's `.UPG` for the ZX500 series (`scripts/fetch-firmware.sh`)
    and `icx_nvp.cfg` from your own player (`scripts/capture-device.sh`). Keep the key private.
 3. **Kernel**: download `Image-zx507-4.14.78-mods-1` from the release
-   [`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/ZX507-mods/releases/tag/kernel-4.14.78-zx507-mods-1)
+   [`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/nextman-zx500/releases/tag/kernel-4.14.78-zx507-mods-1)
    (patches 0001 to 0005, with its complete source), or build it yourself from Sony's GPL
    source ([`docs/install.md`](docs/install.md#2-the-kernel)). Upstream's
    `kernel-4.14.78-zx507-1` lacks patch 0005, so the USB DAC does not work with it.
@@ -148,7 +151,7 @@ so; the scripts download each item from its source, pinned by hash, or ask the o
 
 ## Licensing
 
-ZX507-mods is licensed like upstream: our code and documentation are under the **GNU General
+nextman-zx500 is licensed like upstream: our code and documentation are under the **GNU General
 Public License v3.0 or later** ([`LICENSE`](LICENSE)). Per section 5 of the GPL: this is a
 modified version of walkman-zx507, changed from 2026-11-28 on; the changes are the commits
 after `2db7296`.

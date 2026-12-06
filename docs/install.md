@@ -13,7 +13,7 @@ Walkman Manager on 2026-10-21 right after going back to stock with it; the debug
 daily use before that. The first-run setup below is in the kit since 2026-10-22; it ran on that
 unit as an app, and not yet as the first boot of a clean install.
 
-Status 2026-11-30 (ZX507-mods): the same unit runs a build with the USB DAC, the Bluetooth
+Status 2026-11-30 (nextman-zx500): the same unit runs a build with the USB DAC, the Bluetooth
 receiver (with LDAC), Auto DSEE and ZX507 Home, flashed from Windows with
 `scripts/flash-install.ps1 -KeepData` and checked over adb. The checklists it was tested with
 are [`test-2026-11-28.md`](test-2026-11-28.md) and [`test-2026-11-29.md`](test-2026-11-29.md).
@@ -65,8 +65,8 @@ get past first boot on it. `kernel/patches/` adds it (0001), the Himax touch fir
 (0003), exFAT for SD cards (0004) and the USB DAC's UAC2 gadget (0005, from
 remove/ZX500-USB-DAC: 44.1 to 384 kHz, host volume and mute, the rate the host plays at).
 
-ZX507-mods' release
-[`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/ZX507-mods/releases/tag/kernel-4.14.78-zx507-mods-1)
+nextman-zx500's release
+[`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/nextman-zx500/releases/tag/kernel-4.14.78-zx507-mods-1)
 has all five built: `Image-zx507-4.14.78-mods-1` (sha256
 `0b5e403a140c6aac15e4d30c3b5acee5d5123276987defd343cdb5a072c68838`), with its complete source,
 `.config` and `SHA256SUMS` beside it. It is the kernel the test unit runs. Download it and go

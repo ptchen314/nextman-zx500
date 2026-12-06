@@ -1,4 +1,4 @@
-# ZX507-mods
+# nextman-zx500
 
 [English](README.md) | **繁體中文**
 
@@ -17,9 +17,12 @@
 
 每張圖的說明，以及 App 搜尋、USB DAC 關閉時和 Android 版本頁的截圖，都在 [`docs/screenshots.md`](docs/screenshots.md)。
 
-ZX507-mods 是 [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkman-zx507)（GPL-3.0-or-later）
+nextman-zx500（原名 ZX507-mods）是 [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkman-zx507)（GPL-3.0-or-later）
 的修改版，以上游 commit `2db7296` 為基礎，並保留完整的上游歷史。改了什麼、為什麼改，請看 commit 紀錄，以及
 [`devlog/2026-11-28.md`](devlog/2026-11-28.md)、[`devlog/2026-11-29.md`](devlog/2026-11-29.md)。
+
+相關專案：[kevin0216/Patchman](https://github.com/kevin0216/Patchman)，NW-A55 用的 Patchman，以及
+NW-ZX300 用的 Nextman（`zx300-port` 和 `nextman-lite` 分支）。
 
 和上游一樣，**這個 repo 不提供系統映像檔**，它是一套建置工具。Sony 的 App、函式庫、開機動畫和 ramdisk，
 都取自機主自己向 Sony 下載的韌體，在機主自己的電腦上修補，不會放到這裡。每個修補 Sony 檔案的步驟
@@ -68,7 +71,7 @@ ZX507-mods 是 [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkma
 2. **你自己的韌體和金鑰**：ZX500 系列的 Sony `.UPG`（`scripts/fetch-firmware.sh`），以及從你自己播放器
    取出的 `icx_nvp.cfg`（`scripts/capture-device.sh`）。金鑰請自行保管，不要外流。
 3. **核心**：到 Release
-   [`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/ZX507-mods/releases/tag/kernel-4.14.78-zx507-mods-1)
+   [`kernel-4.14.78-zx507-mods-1`](https://github.com/ptchen314/nextman-zx500/releases/tag/kernel-4.14.78-zx507-mods-1)
    下載 `Image-zx507-4.14.78-mods-1`（修補 0001 到 0005 都在裡面，完整原始碼放在同一頁），或照
    [`docs/install.md`](docs/install.md#2-the-kernel) 從 Sony 的 GPL 原始碼自己編。上游的
    `kernel-4.14.78-zx507-1` 少了修補 0005，USB DAC 不能用。
@@ -134,7 +137,7 @@ ZX507-mods 是 [RedHatOnTop/walkman-zx507](https://github.com/RedHatOnTop/walkma
 
 ## 授權
 
-ZX507-mods 沿用上游的授權：我們的程式碼和文件採用 **GNU General Public License v3.0 or later**
+nextman-zx500 沿用上游的授權：我們的程式碼和文件採用 **GNU General Public License v3.0 or later**
 （[`LICENSE`](LICENSE)）。依 GPL 第 5 條聲明：本專案是 walkman-zx507 的修改版，自 2026-11-28 起修改，
 修改內容為 `2db7296` 之後的 commit。
 
