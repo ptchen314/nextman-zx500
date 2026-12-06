@@ -19,8 +19,9 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 # The version the About page and Settings show: the build's date and time, YYYY.MM.DD.HHMM, as
-# Nextman's. NEXTMAN_VERSION sets it instead (to rebuild an APK byte for byte).
-VERSION="${NEXTMAN_VERSION:-$(date +%Y.%m.%d.%H%M)}"
+# Nextman's, in the build machine's own time zone (make-install.sh exports TZ=UTC for the rest
+# of the build). NEXTMAN_VERSION sets it instead (to rebuild an APK byte for byte).
+VERSION="${NEXTMAN_VERSION:-$(env -u TZ date +%Y.%m.%d.%H%M)}"
 mkdir -p "$WORK/gen-res/values"
 cat >"$WORK/gen-res/values/version.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
