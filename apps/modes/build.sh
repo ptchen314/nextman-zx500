@@ -18,9 +18,21 @@ KEYS="$ROOT/tools/aosp-testkeys"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
+# The version the About page and Settings show: the build's date and time, YYYY.MM.DD.HHMM, as
+# Nextman's. NEXTMAN_VERSION sets it instead (to rebuild an APK byte for byte).
+VERSION="${NEXTMAN_VERSION:-$(date +%Y.%m.%d.%H%M)}"
+mkdir -p "$WORK/gen-res/values"
+cat >"$WORK/gen-res/values/version.xml" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nextman_version" translatable="false">$VERSION</string>
+</resources>
+EOF
+
 "$BT/aapt2" compile --dir "$APP/res" -o "$WORK/res.zip"
+"$BT/aapt2" compile "$WORK/gen-res/values/version.xml" -o "$WORK"
 "$BT/aapt2" link -I "$JAR" --manifest "$APP/AndroidManifest.xml" --java "$WORK/gen" \
-	-o "$WORK/res.apk" "$WORK/res.zip"
+	-o "$WORK/res.apk" "$WORK/res.zip" "$WORK/values_version.arsc.flat"
 
 mkdir "$WORK/classes"
 find "$APP/src" "$WORK/gen" -name '*.java' | sort >"$WORK/sources"

@@ -51,4 +51,8 @@
     <string name="home_unpin">從主畫面移除</string>
     <string name="home_app_info">應用程式資訊</string>
     <string name="home_back">返回</string>
+    <string name="about_title">關於 nextman</string>
+    <string name="about_kernel">核心版本</string>
+    <string name="about_sony">Sony 韌體</string>
+    <string name="about_credits">致謝</string>
 </resources>

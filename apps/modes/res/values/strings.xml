@@ -4,11 +4,11 @@
     <string name="usbdac_label">USB DAC</string>
     <string name="usbdac_off">Off</string>
     <string name="usbdac_busy">Switching…</string>
-    <string name="usbdac_on">Computer → Walkman</string>
+    <string name="usbdac_on">On</string>
     <string name="usbdac_failed">Failed: %1$s</string>
     <string name="btreceiver_label">BT receiver</string>
     <string name="btreceiver_off">Off</string>
-    <string name="btreceiver_on">Phone → Walkman</string>
+    <string name="btreceiver_on">On</string>
     <string name="btreceiver_restarting">Restarting Bluetooth…</string>
     <string name="lowgain_label">Low gain</string>
     <string name="lowgain_unavailable">Not in this build</string>
@@ -23,8 +23,8 @@
     <string name="lowgain_alert">Still on: close the volume alert</string>
     <string name="dsee_label">Auto DSEE</string>
     <string name="dsee_off">W.music only</string>
-    <string name="dsee_on">44.1/48 kHz via DSEE</string>
-    <string name="dsee_pending">Restart to apply</string>
+    <string name="dsee_on">All apps</string>
+    <string name="dsee_pending">Needs restart</string>
     <string name="dsee_restart_on">After a restart, every app at 44.1 or 48 kHz goes through DSEE Ultimate (when it is on in Sony\'s Sound adjustment), and anything higher plays at its own rate without it. Restart now?</string>
     <string name="dsee_restart_off">After a restart, other apps are mixed at up to 192 kHz again, and DSEE works on W.music only. Restart now?</string>
     <string name="dsee_restart_now">Restart</string>
@@ -76,4 +76,13 @@
     <string name="home_unpin">Remove from home</string>
     <string name="home_app_info">App info</string>
     <string name="home_back">Back</string>
+    <!-- The About page (AboutActivity) and its row in Settings, About phone. The version,
+         nextman_version, is made by build.sh. -->
+    <string name="about_tile_title" translatable="false">nextman-zx500</string>
+    <string name="about_title">About nextman</string>
+    <string name="about_by" translatable="false">by ptchen314</string>
+    <string name="about_android">Android %1$s</string>
+    <string name="about_kernel">Kernel</string>
+    <string name="about_sony">Sony firmware</string>
+    <string name="about_credits">Credits</string>
 </resources>

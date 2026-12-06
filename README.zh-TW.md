@@ -43,6 +43,7 @@ NW-ZX300 用的 Nextman（`zx300-port` 和 `nextman-lite` 分支）。
 | **Auto DSEE** | 所有 App 的 44.1／48 kHz 音訊都經過 DSEE Ultimate；48 kHz 以上的整數 PCM 以原取樣率直通。 | `gsi-init/zx507-audio.rc`、`scripts/compat-gsi.sh` 裡的 audio policy 修補 |
 | **ZX507 Modes** | 一個系統 App，包含快速設定圖塊，以及 USB DAC 和藍牙接收的全螢幕頁面。 | `apps/modes/`、`scripts/modes-gsi.sh` |
 | **ZX507 主畫面** | 預設桌面：W.music 的程式庫版面和迷你播放列、App 搜尋、釘選 App。實測卡頓畫格不到 1%，Launcher3 是 12.4%（見 [devlog 2026-11-29](devlog/2026-11-29.md)）。W.music 的圖示是執行時從機器上安裝的 W.music 讀取，repo 裡沒有這些圖檔，只在截圖裡看得到。 | `apps/modes/src/.../HomeActivity.java`、`WMusic.java` |
+| **關於頁面** | 設定裡的「關於裝置」第一列是 nextman-zx500，下面寫著建置的日期時間。點進去的頁面照 Nextman 的「裝置資訊」排版（[kevin0216/Patchman](https://github.com/kevin0216/Patchman)）：播放器線稿、型號、nextman 字標、核心和 Sony 韌體版本，最後是致謝。 | `apps/modes/src/.../AboutActivity.java`、`AboutHeader.java` |
 | **W.music 相容 Android 13** | W.music 檢查藍牙編碼的程式在 Android 13 會丟出例外，接藍牙耳機時播放服務就停了；建置映像檔時會把這段修掉。 | `scripts/WmusicCodecFix.java` |
 | **Windows 刷機** | 從 Windows 刷入整組映像：檢查每個檔案、顯示步驟，`-KeepData` 可不清資料更新。另附一支腳本：Walkman 停在 SONY 畫面、`fastboot devices` 卻抓不到時，用它修正 bootloader 的 USB 驅動。 | `scripts/flash-install.ps1`、`scripts/fastboot-driver.ps1` |
 
@@ -125,6 +126,7 @@ NW-ZX300 用的 Nextman（`zx300-port` 和 `nextman-lite` 分支）。
 | [Android Open Source Project](https://source.android.com/) | Android 13；`avbtool`；`libldac`（LDAC 測試用的編碼器）；建置核心用的 aarch64-linux-android-4.9 GCC | Apache-2.0、GPL-2.0 |
 | [remove/ZX500-USB-DAC](https://github.com/remove/ZX500-USB-DAC) | UAC2 gadget（核心修補 0005）和 USB DAC bridge，改寫於 `usbdac/` | GPL-2.0 |
 | [tinyalsa](https://github.com/tinyalsa/tinyalsa) | bridge 存取 ALSA，靜態連結，鎖定 commit | BSD-3-Clause |
+| [kevin0216/Patchman](https://github.com/kevin0216/Patchman)（NW-ZX300 用的 Nextman） | 關於頁面的排版，以及 nextman 字標 | 字標：經作者同意使用 |
 | [microG](https://github.com/microg/GmsCore) | Google 服務替代品，v0.3.17 及其配套 App | Apache-2.0 |
 | [Aurora Store](https://f-droid.org/packages/com.aurora.store/)（F-Droid） | 映像檔內的 App 商店 | GPL-3.0 |
 | [Firefox for Android](https://archive.mozilla.org/pub/fenix/releases/) | 映像檔內的瀏覽器 | MPL-2.0 |
@@ -148,6 +150,8 @@ nextman-zx500 沿用上游的授權：我們的程式碼和文件採用 **GNU Ge
   remove/ZX500-USB-DAC，和該專案一樣採 **GPL-2.0**。bridge 靜態連結 tinyalsa（BSD-3-Clause）。
 - `ldac/` 採 **Apache-2.0**，和會載入這個轉接層的 AOSP 藍牙堆疊一樣，測試用的 AOSP LDAC 編碼器也是這個
   授權。它的輔助程式在執行時才載入 Sony 的解碼器，解碼器本身不在這裡。
+- nextman 字標（`apps/modes/res/drawable-nodpi/nextman_wordmark.png`）是 Kevin Chang（kevin0216）為 Nextman
+  畫的，經他同意在這裡使用，不適用 GPL。
 
 Sony 的韌體、App、函式庫、圖示和映像檔屬於 Sony，這裡的授權都不適用，它們也不在這個 repo 裡；用它們建出
 的任何東西都不得散布。主畫面截圖裡看得到三個 W.music 圖示，它們一樣屬於 Sony。每位機主自行準備韌體檔，
