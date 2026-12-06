@@ -65,10 +65,14 @@ function Find-Tool([string]$given, [string]$name) {
         if (Test-Path $given) { return (Resolve-Path $given).Path }
         Fail "no $given"
     }
+    # The kit folder sits next to the flash set: nextman-zx500 (git clone), nextman-zx500-main
+    # (GitHub zip), or walkman-zx507-main (its old name, and upstream's zip).
+    $kits = @('nextman-zx500', 'nextman-zx500-main', 'walkman-zx507-main')
+    $bases = @($kits | ForEach-Object { Join-Path $Set "..\$_" }) + @(Join-Path $Here '..') +
+             @($kits | ForEach-Object { Join-Path $Here "..\$_" })
     # r35.0.2 first: 37.0.3's fastboot cannot flash system_b on the Walkman (see Test-Fastboot).
     foreach ($dir in @('tools\platform-tools-windows-r35.0.2\platform-tools', 'tools\platform-tools-windows\platform-tools')) {
-        foreach ($base in @((Join-Path $Set '..\walkman-zx507-main'), (Join-Path $Here '..'),
-                            (Join-Path $Here '..\walkman-zx507-main'))) {
+        foreach ($base in $bases) {
             $p = Join-Path $base "$dir\$name.exe"
             if (Test-Path $p) { return (Resolve-Path $p).Path }
         }
