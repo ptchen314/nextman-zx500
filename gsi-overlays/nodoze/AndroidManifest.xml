@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  No doze: the GSI's product overlay names SystemUI's DozeService as the doze
+  component, so every screen off started it, and SystemUI showed its keyguard
+  for dozing even with the lock screen disabled. Waking then hid that keyguard
+  again: a 162 ms SystemUI frame and two more over 45 ms, and SystemUI drew 99
+  frames in the 8 s after a wake (devlog 2026-12-07). With no doze component
+  the screen simply goes off; the Walkman has no ambient display to show.
+  Priority 5: above that overlay's 1.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.walkman.zx507.overlay.nodoze">
+    <overlay android:targetPackage="android" android:isStatic="true" android:priority="5" />
+    <application android:hasCode="false" />
+</manifest>

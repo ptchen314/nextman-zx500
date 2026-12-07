@@ -1,0 +1,7 @@
+# Sony's IDD diagnostics daemon (iddd, and the idd-logreader it starts) parses the whole log as
+# it is written. On this build it took 0.7-1.2 s of CPU in every second from the end of the boot
+# animation until about 7 s after boot completed, while the home screen and SystemUI started
+# (devlog 2026-12-07). It only collects Sony's usage and fault reports. Stopped as soon as it
+# starts; its HAL (vendor.semc.system.idd@1.0-service) stays, since Sony's apps may look it up.
+on property:init.svc.iddd=running
+    stop iddd

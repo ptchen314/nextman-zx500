@@ -23,6 +23,12 @@
 #   propagation doubles the stack each time (2044 mounts after nine), and
 #   every df and mount-table reader slows with it (df 1.4 s). The block now
 #   runs only while no libminijail mount exists.
+# - ZX507NoDoze (gsi-overlays/nodoze, built against the image's framework-res):
+#   no doze component, so a screen off no longer starts SystemUI's DozeService
+#   and a wake no longer hides a keyguard shown for dozing. Wake: longest
+#   SystemUI frame 162 ms -> 32 ms, SystemUI frames in the 8 s after it 99 -> 9.
+# - gsi-init/zx507-noidd.rc stops Sony's IDD daemon (iddd) as soon as it starts.
+#   It parsed the log at 0.7-1.2 s of CPU a second around the end of boot.
 #
 # Usage: scripts/lean-ui-gsi.sh <in.img> <out.img>
 
@@ -43,6 +49,8 @@ PHH=/system/bin/phh-on-boot.sh
 PHH_SHA256=b67f17ae57f52ccefb6caec5532c772b85dbbec2cbba92abbd77fb11222d79a8
 RC=/system/etc/init/zx507-sysui-scale.rc
 SH=/system/bin/zx507-sysui-scale-default.sh
+NODOZE=/system/product/overlay/ZX507NoDoze
+NOIDD=/system/etc/init/zx507-noidd.rc
 
 cp --reflink=auto "$IN" "$OUT"
 printf '%s\0' u:object_r:system_file:s0 >"$WORK/ctx-system"
@@ -63,6 +71,9 @@ if [ ! -s "$ODEX/SystemUI.odex" ]; then
 	echo "no $ODEX: SystemUI runs without odex (see scripts/systemui-odex.sh)" >&2
 	ODEX=
 fi
+
+debugfs -R "dump /system/framework/framework-res.apk $WORK/framework-res.apk" "$OUT" 2>/dev/null
+"$ROOT/scripts/build-overlay.sh" nodoze "$WORK/framework-res.apk" "$WORK/nodoze.apk" >/dev/null
 
 debugfs -R "dump $PHH $WORK/phh-on-boot.sh" "$OUT" 2>/dev/null
 [ "$(sha256sum "$WORK/phh-on-boot.sh" | cut -d' ' -f1)" = $PHH_SHA256 ] ||
@@ -102,6 +113,10 @@ EOF
 	file "$WORK/build.prop" /system/build.prop system "$bmode"
 	file "$ROOT/gsi-init/zx507-sysui-scale.rc" $RC
 	file "$ROOT/gsi-init/zx507-sysui-scale-default.sh" $SH phhsu 755 2000
+	printf 'mkdir %s\nsif %s mode 040755\nea_set -f %s %s security.selinux\n' \
+		$NODOZE $NODOZE "$WORK/ctx-system" $NODOZE
+	file "$WORK/nodoze.apk" $NODOZE/ZX507NoDoze.apk
+	file "$ROOT/gsi-init/zx507-noidd.rc" $NOIDD
 } >"$WORK/cmds"
 
 truncate -s "$PART_BYTES" "$OUT"
@@ -116,4 +131,4 @@ resize2fs -M "$OUT" >/dev/null
 blocks=$(dumpe2fs -h "$OUT" 2>/dev/null | awk -F: '/^Block count/{gsub(/ /,"",$2); print $2}')
 truncate -s $((blocks * 4096)) "$OUT"
 e2fsck -fn "$OUT" >/dev/null
-echo "$OUT: lean UI (SystemUI patches at 0.75 scale, 50 ms app budget, minijail mount guard)"
+echo "$OUT: lean UI (SystemUI patches at 0.75 scale, 50 ms app budget, minijail mount guard, no doze, no IDD)"

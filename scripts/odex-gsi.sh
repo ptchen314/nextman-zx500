@@ -19,6 +19,11 @@
 # services.jar is compiled again with the context its odex records. The GSI build stored no
 # command line in them, and neither does this (--avoid-storing-invocation).
 #
+# The kit's own ZX507 Modes (the home screen) and ZX507VolumeDial (persistent) are compiled the
+# same way as SystemUI. Without an odex in the image they ran from the APK after every flash,
+# verifying their classes at each start, until the unit's background dexopt got to them: ZX507
+# Home took about 1 s of CPU to come up after boot (devlog 2026-12-07).
+#
 # Usage: scripts/odex-gsi.sh <in.img> <out.img>
 
 set -euo pipefail
@@ -40,14 +45,20 @@ SYSUI_OAT=/system/system_ext/priv-app/SystemUI/oat/arm64/SystemUI
 SYSUI_T=/data/local/tmp/systemui-odex
 OAT=/system/framework/oat/arm64
 SSJ_T=/data/local/tmp/sscp-odex
+KIT_APKS=(/system/priv-app/ZX507Modes/ZX507Modes.apk /system/app/ZX507VolumeDial/ZX507VolumeDial.apk)
+KIT_T=/data/local/tmp/kit-odex
 
 [ -x "$QEMU" ] || { echo "no $QEMU (scripts/fetch-tools.sh)" >&2; exit 1; }
 cp --reflink=auto "$IN" "$OUT"
 printf '%s\0' u:object_r:system_file:s0 >"$WORK/ctx-system"
 
-mkdir -p "$SR/system/bin" "$SR/system/system_ext/priv-app" "$SR/apex" "$WORK/apex"
+mkdir -p "$SR/system/bin" "$SR/system/system_ext/priv-app" "$SR/system/priv-app" "$SR/system/app" \
+	"$SR/apex" "$WORK/apex"
 debugfs -R "rdump /system/framework /system/lib64 /system/etc $SR/system" "$OUT" >/dev/null 2>&1
 debugfs -R "rdump $(dirname $SYSUI) $SR/system/system_ext/priv-app" "$OUT" >/dev/null 2>&1
+for apk in "${KIT_APKS[@]}"; do
+	debugfs -R "rdump $(dirname "$apk") $SR$(dirname "$(dirname "$apk")")" "$OUT" >/dev/null 2>&1
+done
 for a in $(debugfs -R "ls /system/apex" "$OUT" 2>/dev/null | tr -s ' ' '\n' | awk '/\.c?apex$/'); do
 	name="${a%.*}"
 	debugfs -R "dump /system/apex/$a $WORK/apex/$a" "$OUT" 2>/dev/null
@@ -65,7 +76,7 @@ for a in $(debugfs -R "ls /system/apex" "$OUT" 2>/dev/null | tr -s ' ' '\n' | aw
 done
 # /system/bin/linker64 is an absolute symlink, which qemu would resolve on the host.
 cp "$SR/apex/com.android.runtime/bin/linker64" "$SR/system/bin/linker64"
-for f in "$SR$SVC" "$SR$SYSUI" "$SR/apex/com.android.art/bin/dex2oat64"; do
+for f in "$SR$SVC" "$SR$SYSUI" "${KIT_APKS[@]/#/$SR}" "$SR/apex/com.android.art/bin/dex2oat64"; do
 	[ -s "$f" ] || { echo "$IN: no ${f#"$SR"}" >&2; exit 1; }
 done
 
@@ -103,9 +114,13 @@ for f in "$SR$OAT"/apex@*@classes.odex; do
 	esac
 done
 [ ${#SSJ[@]} -gt 0 ] || { echo "$IN: no APEX odex names $SVC in its context" >&2; exit 1; }
-mkdir -p "$SR$SVC_T" "$SR$SYSUI_T" "$SR$SSJ_T"
+mkdir -p "$SR$SVC_T" "$SR$SYSUI_T" "$SR$SSJ_T" "$SR$KIT_T"
 for f in $SVC_T/services.{odex,vdex,art} $SYSUI_T/SystemUI.{odex,vdex}; do
 	: >"$SR$f"
+done
+for apk in "${KIT_APKS[@]}"; do
+	: >"$SR$KIT_T/$(basename "$apk" .apk).odex"
+	: >"$SR$KIT_T/$(basename "$apk" .apk).vdex"
 done
 for n in "${SSJ[@]}"; do
 	: >"$SR$SSJ_T/$n.odex"
@@ -119,6 +134,11 @@ dex2oat --dex-file=$SVC --dex-location=$SVC \
 EXTRA=(--resolve-startup-const-strings=true)
 dex2oat --dex-file=$SYSUI --dex-location=$SYSUI --oat-file=$SYSUI_T/SystemUI.odex \
 	--class-loader-context="PCL[]{}" --classpath-dir="$(dirname $SYSUI)"
+EXTRA=(--resolve-startup-const-strings=true --avoid-storing-invocation)
+for apk in "${KIT_APKS[@]}"; do
+	dex2oat --dex-file="$apk" --dex-location="$apk" --oat-file="$KIT_T/$(basename "$apk" .apk).odex" \
+		--class-loader-context="PCL[]{}" --classpath-dir="$(dirname "$apk")"
+done
 EXTRA=(--avoid-storing-invocation)
 for n in "${SSJ[@]}"; do
 	# apex@com.android.art@javalib@service-art.jar@classes -> /apex/com.android.art/javalib/service-art.jar
@@ -133,6 +153,12 @@ for f in $SVC_T/services.{odex,vdex,art} $SYSUI_T/SystemUI.{odex,vdex}; do
 done
 for n in "${SSJ[@]}"; do
 	[ -s "$SR$SSJ_T/$n.odex" ] || { echo "dex2oat wrote no $SSJ_T/$n.odex" >&2; exit 1; }
+done
+for apk in "${KIT_APKS[@]}"; do
+	for x in odex vdex; do
+		f="$KIT_T/$(basename "$apk" .apk).$x"
+		[ -s "$SR$f" ] || { echo "dex2oat wrote no $f" >&2; exit 1; }
+	done
 done
 
 exists() { debugfs -R "stat $1" "$OUT" 2>/dev/null | grep -q '^Inode:'; }
@@ -162,6 +188,16 @@ EOF
 			file "$SR$SSJ_T/$n.$x" "$OAT/$n.$x"
 		done
 	done
+	for apk in "${KIT_APKS[@]}"; do
+		d="$(dirname "$apk")"
+		for sub in oat oat/arm64; do
+			exists "$d/$sub" || printf 'mkdir %s\nsif %s mode 040755\nea_set -f %s %s security.selinux\n' \
+				"$d/$sub" "$d/$sub" "$WORK/ctx-system" "$d/$sub"
+		done
+		for x in odex vdex; do
+			file "$SR$KIT_T/$(basename "$apk" .apk).$x" "$d/oat/arm64/$(basename "$apk" .apk).$x"
+		done
+	done
 } >"$WORK/cmds"
 
 truncate -s "$PART_BYTES" "$OUT"
@@ -176,4 +212,4 @@ resize2fs -M "$OUT" >/dev/null
 blocks=$(dumpe2fs -h "$OUT" 2>/dev/null | awk -F: '/^Block count/{gsub(/ /,"",$2); print $2}')
 truncate -s $((blocks * 4096)) "$OUT"
 e2fsck -fn "$OUT" >/dev/null
-echo "$OUT: services.jar, SystemUI and ${#SSJ[@]} APEX system server jars compiled on the host"
+echo "$OUT: services.jar, SystemUI, ${#SSJ[@]} APEX system server jars and ${#KIT_APKS[@]} kit apps compiled on the host"
