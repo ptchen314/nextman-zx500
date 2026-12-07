@@ -49,6 +49,7 @@ a Sony file checks its hash first and stops on any other.
 | **ZX507 Home** | The default home: W.music's library layout and mini player, app search, pinned apps. Under 1% janky frames, against 12.4% for Launcher3 ([devlog 2026-11-29](devlog/2026-11-29.md)). W.music's icons are read from the installed W.music at run time; no copy of them is in this repository, though they show in the screenshots. | `apps/modes/src/.../HomeActivity.java`, `WMusic.java` |
 | **About page** | Settings, About phone starts with a nextman-zx500 row showing the build's date and time. It opens a page laid out like Nextman's Device information ([kevin0216/Patchman](https://github.com/kevin0216/Patchman)): a line drawing of the player, the model, the nextman wordmark, the kernel and Sony firmware versions, and the credits. | `apps/modes/src/.../AboutActivity.java`, `AboutHeader.java` |
 | **Quicker wake and boot** | No doze: with the lock screen off, waking used to hide a keyguard SystemUI had shown for dozing (longest frame 162 ms, now 32 ms). Sony's IDD diagnostics daemon, which parsed the log at up to a core's worth of CPU around the end of boot, is stopped, and ZX507 Home and the volume dial are compiled ahead of time: in the first 10 s after boot the four cores were 73 % busy, now 56 % ([devlog 2026-12-07](devlog/2026-12-07.md)). | `gsi-overlays/nodoze/`, `gsi-init/zx507-noidd.rc`, `scripts/lean-ui-gsi.sh`, `scripts/odex-gsi.sh` |
+| **Boot logo** (optional) | The W. WALKMAN logo shown while the kernel starts reads POWERED BY nextman instead of POWERED BY android. Made from your unit's own `boot_logo` partition and written back as root; the system image does not touch it. | `scripts/boot-logo.sh`, `scripts/boot-logo.py`, [`docs/boot-logo.md`](docs/boot-logo.md) |
 | **W.music on Android 13** | W.music's Bluetooth codec check threw on Android 13 and stopped its playback service with Bluetooth headphones; patched at build time. | `scripts/WmusicCodecFix.java` |
 | **Windows install** | Flash an install set from Windows: checks every file, shows the plan, `-KeepData` to update without a wipe. Also a script that fixes the bootloader's USB driver when the Walkman shows the SONY logo but `fastboot devices` is empty. | `scripts/flash-install.ps1`, `scripts/fastboot-driver.ps1` |
 
@@ -124,7 +125,7 @@ stock: [`docs/install.md`](docs/install.md#back-to-stock).
 | `devlog/` | What was tried, what worked and what failed, by date. |
 
 Documents: [install](docs/install.md) · [screenshots](docs/screenshots.md) · [LDAC receiver](docs/ldac-receiver.md) ·
-[Low gain](docs/low-gain.md) · [WM1ZM2 port](docs/wm1zm2-port.md) ·
+[Low gain](docs/low-gain.md) · [boot logo](docs/boot-logo.md) · [WM1ZM2 port](docs/wm1zm2-port.md) ·
 [Sony apps on Android 13](docs/sony-apps-on-a13.md) · [firmware inventory](docs/firmware-inventory.md) ·
 [static analysis](docs/static-analysis.md) · [feasibility](docs/android-upgrade-feasibility.md).
 
@@ -141,7 +142,7 @@ so; the scripts download each item from its source, pinned by hash, or ask the o
 | [Android Open Source Project](https://source.android.com/) | Android 13; `avbtool`; `libldac` (the encoder in the LDAC test); the aarch64-linux-android-4.9 GCC for the kernel | Apache-2.0, GPL-2.0 |
 | [remove/ZX500-USB-DAC](https://github.com/remove/ZX500-USB-DAC) | The UAC2 gadget (kernel patch 0005) and the USB DAC bridge, adapted in `usbdac/` | GPL-2.0 |
 | [tinyalsa](https://github.com/tinyalsa/tinyalsa) | ALSA access in the bridge, linked statically, pinned commit | BSD-3-Clause |
-| [kevin0216/Patchman](https://github.com/kevin0216/Patchman) (Nextman for the NW-ZX300) | The About page's layout, and the nextman wordmark | the wordmark: used with permission |
+| [kevin0216/Patchman](https://github.com/kevin0216/Patchman) (Nextman for the NW-ZX300) | The About page's layout, and the nextman wordmark (About page, boot logo) | the wordmark: used with permission |
 | [microG](https://github.com/microg/GmsCore) | Google services replacement, v0.3.17 with its companion | Apache-2.0 |
 | [Aurora Store](https://f-droid.org/packages/com.aurora.store/) (F-Droid) | App store in the image | GPL-3.0 |
 | [Firefox for Android](https://archive.mozilla.org/pub/fenix/releases/) | Browser in the image | MPL-2.0 |

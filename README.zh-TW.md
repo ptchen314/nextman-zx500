@@ -45,6 +45,7 @@ NW-ZX300 用的 Nextman（`zx300-port` 和 `nextman-lite` 分支）。
 | **ZX507 主畫面** | 預設桌面：W.music 的程式庫版面和迷你播放列、App 搜尋、釘選 App。實測卡頓畫格不到 1%，Launcher3 是 12.4%（見 [devlog 2026-11-29](devlog/2026-11-29.md)）。W.music 的圖示是執行時從機器上安裝的 W.music 讀取，repo 裡沒有這些圖檔，只在截圖裡看得到。 | `apps/modes/src/.../HomeActivity.java`、`WMusic.java` |
 | **關於頁面** | 設定裡的「關於裝置」第一列是 nextman-zx500，下面寫著建置的日期時間。點進去的頁面照 Nextman 的「裝置資訊」排版（[kevin0216/Patchman](https://github.com/kevin0216/Patchman)）：播放器線稿、型號、nextman 字標、核心和 Sony 韌體版本，最後是致謝。 | `apps/modes/src/.../AboutActivity.java`、`AboutHeader.java` |
 | **喚醒和開機更快** | 關掉 doze：螢幕鎖關閉時，喚醒原本還要先拆掉 SystemUI 為待機顯示疊上的鎖定畫面（最長一格 162 ms，現在 32 ms）。Sony 的 IDD 診斷程式會即時解析系統 log，開機完成前後最多吃掉一個核心，現在一啟動就停掉；ZX507 主畫面和音量轉盤也改成預先編譯。開機完成後的頭 10 秒，四個核心原本有 73% 的時間在忙，現在 56%（[devlog 2026-12-07](devlog/2026-12-07.md)）。 | `gsi-overlays/nodoze/`、`gsi-init/zx507-noidd.rc`、`scripts/lean-ui-gsi.sh`、`scripts/odex-gsi.sh` |
+| **開機 logo**（可選） | 核心啟動時顯示的 W. WALKMAN 標誌，底下的 POWERED BY android 改成 POWERED BY nextman。用你自己機器的 `boot_logo` 分區做，再用 root 寫回去；系統映像檔不會動到這個分區。 | `scripts/boot-logo.sh`、`scripts/boot-logo.py`、[`docs/boot-logo.md`](docs/boot-logo.md) |
 | **W.music 相容 Android 13** | W.music 檢查藍牙編碼的程式在 Android 13 會丟出例外，接藍牙耳機時播放服務就停了；建置映像檔時會把這段修掉。 | `scripts/WmusicCodecFix.java` |
 | **Windows 刷機** | 從 Windows 刷入整組映像：檢查每個檔案、顯示步驟，`-KeepData` 可不清資料更新。另附一支腳本：Walkman 停在 SONY 畫面、`fastboot devices` 卻抓不到時，用它修正 bootloader 的 USB 驅動。 | `scripts/flash-install.ps1`、`scripts/fastboot-driver.ps1` |
 
@@ -127,7 +128,7 @@ NW-ZX300 用的 Nextman（`zx300-port` 和 `nextman-lite` 分支）。
 | [Android Open Source Project](https://source.android.com/) | Android 13；`avbtool`；`libldac`（LDAC 測試用的編碼器）；建置核心用的 aarch64-linux-android-4.9 GCC | Apache-2.0、GPL-2.0 |
 | [remove/ZX500-USB-DAC](https://github.com/remove/ZX500-USB-DAC) | UAC2 gadget（核心修補 0005）和 USB DAC bridge，改寫於 `usbdac/` | GPL-2.0 |
 | [tinyalsa](https://github.com/tinyalsa/tinyalsa) | bridge 存取 ALSA，靜態連結，鎖定 commit | BSD-3-Clause |
-| [kevin0216/Patchman](https://github.com/kevin0216/Patchman)（NW-ZX300 用的 Nextman） | 關於頁面的排版，以及 nextman 字標 | 字標：經作者同意使用 |
+| [kevin0216/Patchman](https://github.com/kevin0216/Patchman)（NW-ZX300 用的 Nextman） | 關於頁面的排版，以及 nextman 字標（關於頁面、開機 logo） | 字標：經作者同意使用 |
 | [microG](https://github.com/microg/GmsCore) | Google 服務替代品，v0.3.17 及其配套 App | Apache-2.0 |
 | [Aurora Store](https://f-droid.org/packages/com.aurora.store/)（F-Droid） | 映像檔內的 App 商店 | GPL-3.0 |
 | [Firefox for Android](https://archive.mozilla.org/pub/fenix/releases/) | 映像檔內的瀏覽器 | MPL-2.0 |
