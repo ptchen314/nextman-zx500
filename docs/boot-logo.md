@@ -5,6 +5,7 @@ unlocked-bootloader warning (only on an unlocked unit), then the W. WALKMAN logo
 android at the bottom. The kernel keeps that last one on screen until the boot animation starts,
 about 25 s into a boot. `scripts/boot-logo.sh` changes it to POWERED BY nextman, with Kevin
 Chang's nextman wordmark (used with his permission, not under the GPL). Nothing else changes.
+Tried on one unit, 2026-12-07.
 
 ## Where the pictures are
 
