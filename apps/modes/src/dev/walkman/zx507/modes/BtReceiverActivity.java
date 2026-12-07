@@ -82,6 +82,7 @@ public class BtReceiverActivity extends ModeScreen {
     private TextView mName;
     private TextView mStatus;
     private TextView mVolumeText;
+    private int mVolumeShown = Integer.MIN_VALUE;
     private LinearLayout mCodecRow;
     private TextView mCodecName;
     private TextView mCodecDetail;
@@ -144,7 +145,7 @@ public class BtReceiverActivity extends ModeScreen {
 
     @Override
     protected void onCreate(Bundle saved) {
-        mVolume = new MasterVolume(this);
+        mVolume = new MasterVolume(this, this::showVolume);
         super.onCreate(saved);
     }
 
@@ -164,6 +165,7 @@ public class BtReceiverActivity extends ModeScreen {
         head.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         head.addView(Style.label(this, getString(R.string.screen_volume)));
         mVolumeText = Style.text(this, 18, Style.TEXT, Style.LIGHT);
+        showVolume(-1);
         lp = new LinearLayout.LayoutParams(-2, -2);
         lp.leftMargin = Style.dp(this, 8);
         head.addView(mVolumeText, lp);
@@ -374,8 +376,9 @@ public class BtReceiverActivity extends ModeScreen {
         showProgress();
 
         showCodec(device);
-        int v = mVolume.get();
-        mVolumeText.setText(v < 0 ? "–" : Integer.toString(v));
+        if (mVolume.connected()) { // until it connects, keep the last step shown
+            showVolume(mVolume.get());
+        }
 
         if (on && !restarting && btOn && mBrowser == null
                 && SystemClock.uptimeMillis() >= mBrowserRetry) {
@@ -428,6 +431,13 @@ public class BtReceiverActivity extends ModeScreen {
             return Integer.valueOf(0).equals(r); // BluetoothStatusCodes.SUCCESS
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
+        }
+    }
+
+    private void showVolume(int v) {
+        if (v != mVolumeShown) { // setText lays out again, so only on a change
+            mVolumeShown = v;
+            mVolumeText.setText(v < 0 ? "–" : Integer.toString(v));
         }
     }
 

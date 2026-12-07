@@ -18,6 +18,21 @@ public class UsbDacActivity extends ModeScreen {
     private TextView mBits;
     private VolumeRing mVolume;
     private boolean mFailed;
+    // The ring shows the codec's step from uac2bridge's property, which the bridge sets as
+    // soon as the codec changes; Sony's broadcast only says when to read it again.
+    private final MasterVolume mKeys = new MasterVolume(this, step -> refreshSoon());
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        mKeys.bind();
+    }
+
+    @Override
+    protected void onStop() {
+        mKeys.unbind();
+        super.onStop();
+    }
 
     @Override
     CharSequence title() {

@@ -195,7 +195,7 @@ public class HomeActivity extends Activity {
         super.onCreate(saved);
         AudioRoute.applyOnce(this);
         mWMusic = new WMusic(this);
-        mVolume = new MasterVolume(this);
+        mVolume = new MasterVolume(this, this::showVolume);
         mSessions = getSystemService(MediaSessionManager.class);
         mPrefs = getSharedPreferences("home", MODE_PRIVATE);
         mIconPx = Style.dp(this, 48);
@@ -281,6 +281,7 @@ public class HomeActivity extends Activity {
         volume.setText(R.string.screen_volume);
         head.addView(volume);
         mVolumeText = Style.text(this, 20, WHITE, W300);
+        showVolume(-1);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.leftMargin = Style.dp(this, 8);
         head.addView(mVolumeText, lp);
@@ -634,12 +635,17 @@ public class HomeActivity extends Activity {
     private void tick() {
         mUsbShown = showMode(mUsb, UsbDac.requested(), mUsbShown);
         mBtShown = showMode(mBt, BtReceiver.isOn(), mBtShown);
-        int v = mVolume.get();
+        if (mVolume.connected()) { // until it connects, keep the last step shown
+            showVolume(mVolume.get());
+        }
+        showProgress();
+    }
+
+    private void showVolume(int v) {
         if (v != mVolumeShown) { // setText lays out again, so only on a change
             mVolumeShown = v;
             mVolumeText.setText(v < 0 ? "–" : Integer.toString(v));
         }
-        showProgress();
     }
 
     private Boolean showMode(Mode m, boolean on, Boolean shown) {
